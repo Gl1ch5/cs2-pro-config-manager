@@ -1,0 +1,9 @@
+{
+  "show_setup_wizard": true,
+  "active_config_enabled": true,
+  "active_config_name": "Мой личный конфиг",
+  "is_custom_installed": false,
+  "installed_player_name": "",
+  "active_config_target": "zywoo.cfg",
+  "launch_options": "+exec zywoo.cfg"
+}

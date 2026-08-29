@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 Pro Config Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="win-app-container">
+        <!-- 2-Column WinUI 3 Sidebar (260px, full height) -->
+        <aside class="win-sidebar">
+            <div class="win-sidebar-header pywebview-drag-region">
+                <img class="win-app-logo" src="app_icon.png" alt="Logo">
+                <div class="win-app-title-block">
+                    <span class="win-app-name">CS2 Config Pro</span>
+                    <span class="win-app-tagline">Windows 11 Native Sync</span>
+                </div>
+            </div>
+
+            <nav class="win-nav-list">
+                <div class="win-nav-item active" data-page="dashboard">
+                    <span class="win-nav-icon" data-fluent-icon="home"></span>
+                    <span>Главная (Статус)</span>
+                </div>
+                <div class="win-nav-item" data-page="pro-configs">
+                    <span class="win-nav-icon" data-fluent-icon="players"></span>
+                    <span>Про-Игроки</span>
+                </div>
+                <div class="win-nav-item" data-page="my-config">
+                    <span class="win-nav-icon" data-fluent-icon="editor"></span>
+                    <span>Мой Конфиг</span>
+                </div>
+                <div class="win-nav-item" data-page="backups">
+                    <span class="win-nav-icon" data-fluent-icon="backup"></span>
+                    <span>Бэкапы (Ninja)</span>
+                </div>
+                <div class="win-nav-item" data-page="settings">
+                    <span class="win-nav-icon" data-fluent-icon="settings"></span>
+                    <span>Пути & Настройки</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-dot" id="cs2-status-dot"></span>
+                <span id="cs2-status-text">Поиск CS2...</span>
+            </div>
+        </aside>
+
+        <!-- Right Content Wrapper (Mica) -->
+        <main class="win-content-wrapper">
+            <!-- Top Drag Bar & Windows 11 Controls -->
+            <div class="win-top-bar pywebview-drag-region">
+                <div class="win-top-drag-area"></div>
+                <div class="win-system-controls no-drag">
+                    <button class="win-system-btn" id="btn-minimize" title="Свернуть" data-fluent-icon="minimize"></button>
+                    <button class="win-system-btn" id="btn-maximize" title="Развернуть" data-fluent-icon="maximize"></button>
+                    <button class="win-system-btn close" id="btn-close" title="Закрыть" data-fluent-icon="close"></button>
+                </div>
+            </div>
+
+            <!-- Main Scroll View -->
+            <div class="win-main-scroll">
+                
+                <!-- PAGE 0: DASHBOARD (ГЛАВНАЯ СТРАНИЦА: ПРЕДПРОСМОТР УСТАНОВЛЕННОГО КОНФИГА) -->
+                <section class="page-view active" id="view-dashboard">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title" id="dash-main-title">Текущая Конфигурация CS2</h1>
+                            <p class="page-subtitle" id="dash-main-subtitle">Интерактивный предпросмотр прицела, положения рук и активных параметров в игре</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <!-- Restore Original Config Button (Appears when pro config is active) -->
+                            <button class="win-btn win-btn-secondary" id="btn-restore-my-cfg" style="display: none; border-color: rgba(96, 205, 255, 0.4); color: var(--win-accent);">
+                                <span data-fluent-icon="backup"></span>
+                                <span>Вернуть свой конфиг</span>
+                            </button>
+                            
+                            <div class="win11-toggle-container" style="gap: 10px;">
+                                <span id="dash-switch-label" style="font-size: 13px; font-weight: 500; color: #fff;">ВКЛ</span>
+                                <label class="win-toggle-switch" style="transform: scale(1.1);">
+                                    <input type="checkbox" id="dash-active-switch" checked>
+                                    <span class="win-toggle-track"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Config Hero Card Info Banner -->
+                    <div class="player-card" id="dash-active-banner" style="padding: 12px 18px; margin-bottom: 16px; border-color: rgba(96, 205, 255, 0.25); background: rgba(96, 205, 255, 0.04); flex-direction: row; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00e676;"></span>
+                            <span style="font-size: 13px; color: var(--win-text-secondary);">Активный профиль: <strong id="dash-profile-name" style="color: #fff; font-weight: 600;">Мой личный конфиг</strong></span>
+                        </div>
+                        <span style="font-size: 11.5px; color: var(--win-text-tertiary);">Загружается через autoexec.cfg</span>
+                    </div>
+
+                    <!-- Live Visual Crosshair & ViewModel Preview Grid -->
+                    <div class="preview-section-grid">
+                        <!-- Box 1: Crosshair Visual Stage -->
+                        <div class="preview-box">
+                            <div class="preview-box-title">
+                                <span>Прицел в игре</span>
+                                <span class="copy-code-badge" id="dash-crosshair-code" title="Нажмите, чтобы скопировать код прицела">
+                                    <span data-fluent-icon="copy"></span>
+                                    <span id="dash-crosshair-code-text">CSGO-CUSTOM</span>
+                                </span>
+                            </div>
+                            <div class="crosshair-stage" id="dash-crosshair-canvas"></div>
+                            
+                            <div class="params-table" id="dash-crosshair-params">
+                                <div class="param-row"><span class="param-name">Размер (size)</span><span class="param-val" id="val-ch-size">1</span></div>
+                                <div class="param-row"><span class="param-name">Зазор (gap)</span><span class="param-val" id="val-ch-gap">-3.7</span></div>
+                                <div class="param-row"><span class="param-name">Толщина (thick)</span><span class="param-val" id="val-ch-thick">1.1</span></div>
+                                <div class="param-row"><span class="param-name">Точка (dot)</span><span class="param-val" id="val-ch-dot">Откл</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Box 2: Sensitivity, Viewmodel & Radar Specs -->
+                        <div class="preview-box">
+                            <div class="preview-box-title">
+                                <span>Мышь, Руки и Интерфейс</span>
+                                <span style="font-size: 11.5px; color: var(--win-accent);" id="dash-active-source-badge">autoexec.cfg</span>
+                            </div>
+
+                            <!-- Dedicated Standalone Sensitivity Slot (Apply / Adjust in 1 Click) -->
+                            <div style="background: rgba(0,0,0,0.28); padding: 12px; border-radius: 6px; border: 1px solid var(--win-border-subtle); margin-bottom: 8px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div class="spec-label" style="font-size: 12px; font-weight: 500;">Слот чувствительности мыши (CS2 Sens)</div>
+                                    <span class="spec-value" style="font-size: 17px; color: var(--win-accent); font-weight: 700;" id="val-sens">1.25</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <input type="number" step="0.01" class="win-input" id="input-single-sens" placeholder="1.25" style="height: 30px; font-size: 13px; max-width: 110px;">
+                                    <button class="win-btn win-btn-secondary" id="btn-apply-single-sens" style="height: 30px; font-size: 12px; flex: 1;">
+                                        <span>Применить сенсу</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="params-table" id="dash-viewmodel-params">
+                                <div class="param-row"><span class="param-name">Zoom Sensitivity</span><span class="param-val" id="val-zoom-sens">1.00</span></div>
+                                <div class="param-row"><span class="param-name">Viewmodel FOV</span><span class="param-val" id="val-vm-fov">68</span></div>
+                                <div class="param-row"><span class="param-name">Offset X / Y / Z</span><span class="param-val" id="val-vm-offsets">2.5 / 0 / -1.5</span></div>
+                                <div class="param-row"><span class="param-name">Масштаб Радара</span><span class="param-val" id="val-radar-scale">0.90</span></div>
+                                <div class="param-row"><span class="param-name">Ограничение FPS</span><span class="param-val" id="val-fps-max">999</span></div>
+                            </div>
+
+                            <button class="win-btn win-btn-secondary" style="margin-top: auto;" onclick="document.querySelector('[data-page=my-config]').click()">
+                                <span data-fluent-icon="editor"></span>
+                                <span>Открыть в полном редакторе</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 1: PRO PLAYERS CATALOG -->
+                <section class="page-view" id="view-pro-configs">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Конфиги Про-Игроков</h1>
+                            <p class="page-subtitle">Нажмите на игрока для интерактивного предпросмотра прицела, сенсы и быстрой установки</p>
+                        </div>
+                        <button class="win-btn win-btn-secondary" id="btn-sync-online">
+                            <span data-fluent-icon="sync"></span>
+                            <span>Синхронизация базы</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="text" class="win-input" id="search-players" placeholder="Поиск игрока (m0NESY, s1mple, donk, NiKo...)">
+                        <select class="win-input" id="filter-team" style="max-width: 170px;">
+                            <option value="all">Все команды</option>
+                            <option value="G2 Esports">G2 Esports</option>
+                            <option value="Team Spirit">Team Spirit</option>
+                            <option value="Natus Vincere">Natus Vincere</option>
+                            <option value="Team Vitality">Team Vitality</option>
+                            <option value="Falcons / G2">Falcons</option>
+                        </select>
+                    </div>
+
+                    <div class="players-grid" id="players-grid-container"></div>
+                </section>
+
+                <!-- PAGE 2: MY CONFIG & FULL EDITOR -->
+                <section class="page-view" id="view-my-config">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Редактор Моего Конфига</h1>
+                            <p class="page-subtitle">Автоматически собрано из ваших настроек игры в Steam. Сохраняйте в autoexec или создавайте профили</p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="win-btn win-btn-secondary" id="btn-extract-live-settings">
+                                <span data-fluent-icon="sync"></span>
+                                <span>Считать из CS2</span>
+                            </button>
+                            <button class="win-btn win-btn-secondary" id="btn-save-as-profile">
+                                <span data-fluent-icon="backup"></span>
+                                <span>Сохранить Профиль</span>
+                            </button>
+                            <button class="win-btn win-btn-primary" id="btn-save-current-cfg">
+                                <span data-fluent-icon="bolt"></span>
+                                <span>Применить в Игре</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-container">
+                        <textarea class="cfg-textarea" id="my-cfg-editor" spellcheck="false" placeholder="Загрузка настроек игры..."></textarea>
+                    </div>
+                </section>
+
+                <!-- PAGE 3: NINJA BACKUPS -->
+                <section class="page-view" id="view-backups">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Резервные Копии (Ниндзя-Бэкап)</h1>
+                            <p class="page-subtitle">Автоматические снимки конфигураций перед каждой установкой и правкой</p>
+                        </div>
+                        <button class="win-btn win-btn-secondary" id="btn-create-manual-backup">
+                            <span data-fluent-icon="plus"></span>
+                            <span>Создать снимок</span>
+                        </button>
+                    </div>
+
+                    <div id="backups-list-container"></div>
+                </section>
+
+                <!-- PAGE 4: SETTINGS -->
+                <section class="page-view" id="view-settings">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Настройки и Пути к CS2</h1>
+                            <p class="page-subtitle">Автоматическое обнаружение игры и аккаунтов Steam</p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 680px;">
+                        <div class="category-toggle-item" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                            <div class="category-info">
+                                <h4>Папка конфигураций игры CS2 (game/csgo/cfg)</h4>
+                                <p id="settings-cs2-path-display">Поиск...</p>
+                            </div>
+                            <input type="text" class="win-input" id="input-custom-cs2-path" style="width: 100%;">
+                            <button class="win-btn win-btn-secondary" id="btn-apply-custom-path">Сохранить путь</button>
+                        </div>
+
+                        <div class="category-toggle-item" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                            <div class="category-info">
+                                <h4>Папка Steam Userdata (локальные бинды и convars)</h4>
+                                <p id="settings-userdata-path-display">Поиск...</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: PRO PLAYER RICH PREVIEW -->
+    <div class="win-modal-overlay" id="modal-player-preview">
+        <div class="win-modal-dialog" style="width: 720px;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <img id="prev-modal-avatar" class="player-avatar" src="" alt="">
+                    <div>
+                        <h3 id="prev-modal-name" style="font-size: 17px; font-weight: 700; color: #fff;">ropz</h3>
+                        <p id="prev-modal-team" style="font-size: 12px; color: var(--win-accent);">Team Vitality • Lurker</p>
+                    </div>
+                </div>
+                <button class="win-system-btn close" id="btn-preview-close" data-fluent-icon="close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="preview-section-grid" style="margin-bottom: 12px;">
+                    <div class="preview-box">
+                        <div class="preview-box-title">
+                            <span>Прицел Игрока</span>
+                            <span class="copy-code-badge" id="prev-modal-code-badge">
+                                <span data-fluent-icon="copy"></span>
+                                <span id="prev-modal-code-text">Скопировать код</span>
+                            </span>
+                        </div>
+                        <div class="crosshair-stage" id="prev-modal-crosshair-canvas" style="height: 140px;"></div>
+                    </div>
+
+                    <div class="preview-box">
+                        <div class="preview-box-title">
+                            <span>Мышь и Экран</span>
+                        </div>
+                        <div class="params-table">
+                            <div class="param-row"><span class="param-name">Чувствительность</span><span class="param-val" id="prev-modal-sens">1.77</span></div>
+                            <div class="param-row"><span class="param-name">DPI / eDPI</span><span class="param-val" id="prev-modal-edpi">400 / 708</span></div>
+                            <div class="param-row"><span class="param-name">Разрешение</span><span class="param-val" id="prev-modal-res">1920x1080</span></div>
+                            <div class="param-row"><span class="param-name">Частота (Гц)</span><span class="param-val" id="prev-modal-hz">360Hz</span></div>
+                            <div class="param-row"><span class="param-name">Мышь</span><span class="param-val" id="prev-modal-mouse" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;">ZOWIE</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="params-table" id="prev-modal-params-grid" style="background: rgba(0,0,0,0.25); padding: 12px; border-radius: 6px;"></div>
+            </div>
+
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="win-btn win-btn-secondary" id="btn-prev-compare-btn">
+                    <span>Сравнить с моим конфигом</span>
+                </button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="win-btn win-btn-secondary" id="btn-prev-cancel">Закрыть</button>
+                    <button class="win-btn win-btn-primary" id="btn-prev-install-btn">
+                        <span>Выбрать и Установить</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: QUICK DIFF / CONFLICTS COMPARATOR -->
+    <div class="win-modal-overlay" id="modal-diff">
+        <div class="win-modal-dialog" style="width: 700px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-diff-title" style="font-size: 16px; font-weight: 600; color: #fff;">Сравнение конфигураций</h3>
+                    <p style="font-size: 12px; color: var(--win-text-secondary);">Мгновенный анализ различий между вашим конфигом и игроком</p>
+                </div>
+                <button class="win-system-btn close" id="btn-diff-close" data-fluent-icon="close"></button>
+            </div>
+
+            <div class="modal-body" id="diff-content-container" style="max-height: 60vh;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: MODULAR CONFIG INSTALLER -->
+    <div class="win-modal-overlay" id="modal-installer">
+        <div class="win-modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-player-name" style="font-size: 16px; font-weight: 600; color: #fff;">Установка конфига</h3>
+                    <p style="font-size: 12px; color: var(--win-text-secondary);">Выберите компоненты для переноса в CS2</p>
+                </div>
+                <button class="win-system-btn close" id="btn-modal-close" data-fluent-icon="close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>Прицел (Crosshair)</h4>
+                        <p id="cat-count-crosshair">cl_crosshairsize, gap, color, dot...</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-crosshair" checked>
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>Положение рук (Viewmodel)</h4>
+                        <p id="cat-count-viewmodel">viewmodel_fov, offset_x/y/z...</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-viewmodel" checked>
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>HUD и Радар (Интерфейс)</h4>
+                        <p id="cat-count-hud">cl_hud_color, cl_radar_scale...</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-hud" checked>
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>Чувствительность мыши (Sens)</h4>
+                        <p id="cat-count-sens">sensitivity, zoom_sensitivity_ratio</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-sensitivity">
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>FPS и Графика</h4>
+                        <p id="cat-count-fps">fps_max 999, оптимизация...</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-fps" checked>
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>Бинды и Кнопки</h4>
+                        <p id="cat-count-binds">Внимание: может изменить личные бинды</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-binds">
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+
+                <div class="category-toggle-item">
+                    <div class="category-info">
+                        <h4>Автоматический Ниндзя-Бэкап</h4>
+                        <p>Резервная копия перед установкой</p>
+                    </div>
+                    <label class="win-toggle-switch">
+                        <input type="checkbox" id="check-auto-backup" checked>
+                        <span class="win-toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="win-btn win-btn-secondary" id="btn-modal-cancel">Отмена</button>
+                <button class="win-btn win-btn-primary" id="btn-modal-apply">Применить в CS2</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="icons.js"></script>
+    <script src="crosshair_render.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

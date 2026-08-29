@@ -1,0 +1,14 @@
+"config"
+{
+	"bindings"
+	{
+		"f"		"switchhands"
+		"q"		"+lookatweapon"
+		"h"		"<unbound>"
+		"v"		"+voicerecord"
+		"MOUSE4"		"<unbound>"
+		"w"		"+forward; r_cleardecals"
+		"7"		"<unbound>"
+		"MOUSE2"		"+attack2"
+	}
+}

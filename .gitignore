@@ -1,0 +1,29 @@
+# Python cache & artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+build/
+dist/
+*.spec
+
+# Logs
+logs/
+*.log
+
+# Temp files
+*.tmp
+sample_page.html
+prosettings_list.html
+m0nesy_page.html
+configs_js_dump.txt
+config_list_sample.json
+script_player_data_*.txt
+test_*.py
+check_exact_crosshair.py
+app_icon_raw.png
+app_icon_v2_raw.png
+
+# Secrets
+.github_token
